@@ -1,0 +1,26 @@
+{
+  "name": "artist-explorer",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test:api": "node scripts/test-deezer-service.mjs",
+    "test:serverless": "node scripts/test-serverless.mjs",
+    "test:routes": "esbuild scripts/ssr-smoke.jsx --bundle --platform=node --format=cjs --outfile=scripts/.ssr-smoke.cjs --jsx=automatic --loader:.js=jsx --log-level=error && node scripts/.ssr-smoke.cjs"
+  },
+  "dependencies": {
+    "lucide-react": "^0.469.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.28.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "tailwindcss": "^4.0.0",
+    "@tailwindcss/vite": "^4.0.0",
+    "vite": "^6.0.0"
+  }
+}

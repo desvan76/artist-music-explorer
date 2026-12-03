@@ -1,8 +1,9 @@
 // Vercel Serverless Function: CORS-safe proxy for the Deezer public API.
-// The browser calls /api/deezer/<deezer-path>?<deezer-query>, e.g.
-//   /api/deezer/search/artist?q=daft+punk&limit=5
-// and this function fetches https://api.deezer.com/search/artist?q=...
-// server-side, returning the JSON.
+// The browser calls:
+//   /api/deezer?path=<url-encoded deezer path + query>
+// e.g. /api/deezer?path=%2Fsearch%2Fartist%3Fq%3Ddaft%2Bpunk%26limit%3D5
+// and this function fetches https://api.deezer.com/search/artist?... on the
+// server side (no CORS involved) and returns the JSON.
 import https from 'node:https';
 
 const DEEZER_BASE = process.env.DEEZER_API_BASE || 'https://api.deezer.com';
@@ -36,13 +37,17 @@ function fetchDeezer(pathname) {
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
 
-  // Strip the /api/deezer prefix; the remainder (query included) is the
-  // Deezer path. No decoding needed — it is passed through as-is.
-  const pathname = req.url.replace(/^\/api\/deezer/, '');
+  const raw = new URL(req.url, 'http://localhost').searchParams.get('path') || '';
+  let pathname;
+  try {
+    pathname = decodeURIComponent(raw);
+  } catch {
+    pathname = raw;
+  }
 
-  if (!pathname.startsWith('/') || pathname === '/') {
+  if (!pathname.startsWith('/')) {
     res.statusCode = 400;
-    return res.json({ error: 'Missing Deezer path after /api/deezer' });
+    return res.json({ error: 'Missing or invalid "path" query parameter' });
   }
 
   const hit = cache.get(pathname);

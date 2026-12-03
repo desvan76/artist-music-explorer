@@ -20,12 +20,13 @@ The Deezer public API (`api.deezer.com`) is keyless but does **not** send CORS
 headers to browsers, so the frontend cannot call it directly. All Deezer calls
 go through `/api/deezer?path=...`:
 
-- **Local development** — a Vite dev proxy forwards `/api/deezer/*` to
-  `https://api.deezer.com` (server-to-server, no CORS involved).
-- **Production (Vercel)** — the catch-all serverless function in
-  `api/deezer/[...path].js` receives `/api/deezer/<deezer-path>`, fetches the
-  requested Deezer path server-side, validates it, caches successful
-  responses for 10 minutes, and returns the JSON.
+- **Local development** — a small Vite dev middleware (see
+  `vite.config.js`) serves `/api/deezer` and forwards the requested path to
+  `https://api.deezer.com` server-side (no CORS involved).
+- **Production (Vercel)** — the serverless function in `api/deezer.js`
+  receives `/api/deezer?path=...`, fetches the requested Deezer path
+  server-side, validates it, caches successful responses for 10 minutes, and
+  returns the JSON.
 
 No API key, client ID or secret is needed anywhere.
 
@@ -97,7 +98,7 @@ vercel
 ## Project structure
 
 ```
-api/            # Vercel serverless proxy (api/deezer/[...path].js)
+api/            # Vercel serverless proxy (api/deezer.js)
 public/         # static assets
 src/
   components/   # Navbar, Sidebar, ArtistCard, AlbumCard, TrackCard,

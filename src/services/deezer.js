@@ -1,15 +1,14 @@
 // Deezer API service.
 //
 // The browser never calls api.deezer.com directly because that host does not
-// send CORS headers. All requests go through "/api/deezer/<deezer-path>",
-// which is the Vercel Serverless Function in production and a Vite dev proxy
-// locally. The Deezer path (with its own query string) is carried in the
-// URL so no double encoding is needed.
+// send CORS headers. All requests go through "/api/deezer?path=<encoded>",
+// which is the Vercel Serverless Function (api/deezer.js) in production and
+// a matching Vite dev middleware locally.
 //
 // Includes: response validation, an in-memory cache with TTL, and in-flight
 // request deduplication to avoid duplicate API calls.
 
-const API_PREFIX = '/api/deezer';
+const API_PATH = '/api/deezer';
 const CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutes
 
 const cache = new Map(); // key -> { json, at }
@@ -21,7 +20,8 @@ function buildUrl(path, params = {}) {
     if (v !== undefined && v !== null) search.set(k, String(v));
   });
   const qs = search.toString();
-  return `${API_PREFIX}${path}${qs ? `?${qs}` : ''}`;
+  const deezerPath = path + (qs ? `?${qs}` : '');
+  return `${API_PATH}?path=${encodeURIComponent(deezerPath)}`;
 }
 
 class DeezerError extends Error {
@@ -93,7 +93,6 @@ export async function fetchNext(nextUrl) {
   const stripped = nextUrl.replace(/^https?:\/\/api\.deezer\.com/, '') || '/';
   return request(stripped);
 }
-
 /* ---------- Search ---------- */
 
 export async function searchArtists(query, { limit = 24, index = 0 } = {}) {

@@ -84,9 +84,9 @@ export default function Home() {
           <h1 className="text-3xl font-extrabold tracking-tight sm:text-5xl">
             Discover the artists <span className="text-gradient">behind the music</span>
           </h1>
-          <p className="mx-auto mt-4 max-w-lg text-sm text-zinc-400 sm:text-base">
+          <p className="mx-auto mt-4 max-w-lg text-sm text-white sm:text-base">
             Search millions of artists, browse their discographies, and listen to
-            30-second track previews.
+            30-second track previews,
           </p>
           <div className="mt-8 flex justify-center">
             <SearchBar autoFocus onQuery={(q) => navigate(`/search?q=${encodeURIComponent(q)}`)} />

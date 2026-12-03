@@ -18,6 +18,10 @@ body {
   font-family: var(--font-sans);
 }
 
+.text-white {
+  color: #ffffff !important;
+}
+
 ::selection {
   background: var(--color-accent-2);
   color: #fff;
